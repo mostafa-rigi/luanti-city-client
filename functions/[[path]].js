@@ -14,14 +14,13 @@ export async function onRequest(context) {
   headers.delete('content-encoding');
   const type = headers.get('content-type') || '';
   if (type.includes('text/html')) {
-    // Wake the Railway server/proxy while the client downloads.
     context.waitUntil(fetch('https://luanti-city-production.up.railway.app/').catch(() => {}));
     let text = await res.text();
     text = text.replaceAll('src="/', 'src="/game/').replaceAll("src='/", "src='/game/").replaceAll('href="/', 'href="/game/').replaceAll("href='/", "href='/game/");
-    // The launcher hardcodes proxy port 7777, but a Railway public
-    // domain only serves HTTPS/WSS on 443. Drop the port so the
-    // client connects to wss://<railway-domain>/ instead.
     text = text.replace('wss://${host}:7777/', 'wss://${host}/').replace('https://${host}:7777/', 'https://${host}/');
+    // Cap render resolution on weak phones (Redmi 12C froze on a black
+    // screen at native devicePixelRatio after joining the game).
+    text = text.replace(/<head[^>]*>/, '$&<script>try{Object.defineProperty(window,"devicePixelRatio",{get:function(){return 1}})}catch(e){}</script>');
     headers.set('cache-control', 'no-store');
     return new Response(text, { status: res.status, headers });
   }
