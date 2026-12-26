@@ -22,11 +22,11 @@ export async function onRequest(context) {
     return new Response(text, { status: res.status, headers });
   }
   if (path.endsWith('/launcher.js')) {
-    // Restore the previously tuned low-graphics settings. The old client
-    // origin had these saved; this new origin starts from heavy defaults
-    // that freeze a Redmi 12C on a black screen after joining.
+    // Restore last night's working setup: touch controls with direction/
+    // jump/speed buttons (touch_controls=auto fails to detect in web),
+    // plus the tuned low-graphics settings from the old client origin.
     let text = await res.text();
-    const low = 'for(const [k,v] of [["video_driver","ogles2"],["viewing_range","40"],["enable_shaders","false"],["enable_dynamic_shadows","false"],["fsaa","0"],["mip_map","false"],["anisotropic_filter","false"],["bilinear_filter","false"],["trilinear_filter","false"],["enable_waving_water","false"],["enable_waving_leaves","false"],["enable_waving_plants","false"],["smooth_lighting","false"],["enable_3d_clouds","false"],["fps_max","30"],["enable_sound","false"]]) this.overrideConf(k,v);';
+    const low = 'for(const [k,v] of [["touch_controls","true"],["touch_gui","true"],["touch_interaction_style","buttons_crosshair"],["viewing_range","30"],["enable_shaders","false"],["enable_dynamic_shadows","false"],["fsaa","0"],["mip_map","false"],["anisotropic_filter","false"],["bilinear_filter","false"],["trilinear_filter","false"],["enable_waving_water","false"],["enable_waving_leaves","false"],["enable_waving_plants","false"],["smooth_lighting","false"],["enable_3d_clouds","false"],["fps_max","30"],["enable_sound","false"]]) this.overrideConf(k,v);';
     text = text.replaceAll('this.overrideConf("language", lang);', 'this.overrideConf("language", lang);' + low);
     text = text.replaceAll('this.setConf("language", lang);', 'this.setConf("language", lang);' + low);
     headers.set('cache-control', 'no-store');
