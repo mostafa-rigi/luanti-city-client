@@ -18,9 +18,8 @@ export async function onRequest(context) {
     let text = await res.text();
     text = text.replaceAll('src="/', 'src="/game/').replaceAll("src='/", "src='/game/").replaceAll('href="/', 'href="/game/').replaceAll("href='/", "href='/game/");
     text = text.replace('wss://${host}:7777/', 'wss://${host}/').replace('https://${host}:7777/', 'https://${host}/');
-    // Cap render resolution on weak phones (Redmi 12C froze on a black
-    // screen at native devicePixelRatio after joining the game).
-    text = text.replace(/<head[^>]*>/, '$&<script>try{Object.defineProperty(window,"devicePixelRatio",{get:function(){return 1}})}catch(e){}</script>');
+    // Cap render resolution on weak phones (Redmi 12C froze on a black screen).
+    text = text.replace(/<head[^>]*>/, '$&<script>try{Object.defineProperty(window,"devicePixelRatio",{get:function(){return 0.75}})}catch(e){}</script>');
     headers.set('cache-control', 'no-store');
     return new Response(text, { status: res.status, headers });
   }
